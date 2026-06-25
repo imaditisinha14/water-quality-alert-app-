@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>HealthConnect - Prototype</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css"/>
+  <script src="app.js"></script>
+</head>
+<body>
+  <div class="phone">
+    <header class="app-header">
+      <div class="logo">🩺 Suraksha Six</div>
+    </header>
+
+    <main>
+      <!-- Login / Start -->
+      <section id="screen-login" class="screen active">
+        <h2>Welcome</h2>
+        <input id="name" class="input" placeholder="Your name"/>
+        <input id="village" class="input" placeholder="Village / Location"/>
+        <select id="lang" class="input">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+        <button id="btn-start" class="btn primary">Start Report</button>
+      </section>
+
+      <!-- Symptom Form -->
+      <section id="screen-form" class="screen">
+        <h2>Report Symptoms</h2>
+        <div class="label">Select symptoms:</div>
+        <div class="symptoms">
+          <label><input type="checkbox" value="Fever"> Fever</label>
+          <label><input type="checkbox" value="Diarrhea"> Diarrhea</label>
+          <label><input type="checkbox" value="Vomiting"> Vomiting</label>
+          <label><input type="checkbox" value="Stomach Pain"> Stomach pain</label>
+          <label><input type="checkbox" value="Other"> Other</label>
+        </div>
+
+        <div class="label">Notes / Water condition:</div>
+        <textarea id="note" class="input" placeholder="E.g., water smells, color shown..."></textarea>
+
+        <div class="label">Photo (optional):</div>
+        <input id="photo" type="file" accept="image/*" class="input"/>
+
+        <div class="buttons-row">
+          <button id="btn-back" class="btn">Back</button>
+          <button id="btn-preview" class="btn primary">Preview</button>
+        </div>
+      </section>
+
+      <!-- Preview -->
+      <section id="screen-preview" class="screen">
+        <h2>Preview</h2>
+        <div id="summary" class="card summary"></div>
+        <div class="buttons-row">
+          <button id="btn-edit" class="btn">Edit</button>
+          <button id="btn-submit" class="btn primary">Submit</button>
+        </div>
+      </section>
+<!-- Success -->
+      <section id="screen-success" class="screen">
+        <h2>Submitted ✅</h2>
+        <p>Your report has been submitted. Thank you!</p>
+        <button id="btn-go-dashboard" class="btn primary">View Dashboard</button>
+      </section>
+
+      <!-- Dashboard -->
+      <section id="screen-dashboard" class="screen">
+        <h2>Dashboard</h2>
+        <canvas id="casesChart" height="160"></canvas>
+        <div id="alerts" class="alerts"></div>
+        <div class="buttons-row">
+          <button id="btn-new-report" class="btn">New Report</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Chart.js CDN (for graph) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+/ Wait until the page loads
+document.addEventListener("DOMContentLoaded", () => {
+  
+  const startBtn = document.getElementById("btn-start");
+  const screenLogin = document.getElementById("screen-login");
+  const screenForm = document.getElementById("screen-form");
+
+  // When "Start Report" button is clicked
+  startBtn.addEventListener("click", () => {
+    screenLogin.classList.remove("active");
+    screenForm.classList.add("active");
+  });
+
+  // Handle form submit (example)
+  const symptomCheckboxes = document.querySelectorAll("#screen-form input[type='checkbox']");
+  
+  const submitBtn = document.createElement("button");
+  submitBtn.textContent = "Submit Report";
+  submitBtn.classList.add("btn", "primary");
+  document.getElementById("screen-form").appendChild(submitBtn);
+  submitBtn.addEventListener("click", () => {
+    let selectedSymptoms = [];
+    symptomCheckboxes.forEach(cb => {
+      if (cb.checked) {
+        selectedSymptoms.push(cb.value);
+      }
+    });
+
+    alert("Symptoms reported: " + (selectedSymptoms.length ? selectedSymptoms.join(", ") : "None"));
+  });
+
+});
+root{
+  --bg:#f4f7fb;
+  --accent:#0f70ff;
+  --primary:#0f70ff;
+  --card:#ffffff;
+  --muted:#666;
+  --success:#1f8a4c;
+}
+
+*{box-sizing:border-box; font-family:Inter,system-ui,Arial, sans-serif}
+body{margin:20px; background:var(--bg); display:flex; justify-content:center; align-items:flex-start; min-height:100vh}
+
+.phone{
+  width:360px;
+  background:linear-gradient(180deg,#fff,#fbfdff);
+  border-radius:18px;
+  box-shadow:0 12px 30px rgba(0,0,0,0.12);
+  overflow:hidden;
+  border:1px solid #e6eefb;
+}
+
+.app-header{padding:12px 16px; background:#ffffff; border-bottom:1px solid #eef6ff; display:flex; align-items:center}
+.logo{font-weight:600; color:var(--primary)}
+
+main{padding:20px}
+.screen{display:none}
+.screen.active{display:block}
+
+h2{margin:0 0 12px; font-size:20px; color:#222}
+.input{width:100%; padding:10px 12px; margin:8px 0; border-radius:8px; border:1px solid #d7e7ff; background:var(--card)}
+.label{font-size:13px; color:var(--muted); margin-top:8px}
+
+.symptoms{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0}
+.symptoms label{background:#f6fbff; padding:8px 10px; border-radius:20px; font-size:14px; border:1px solid #e6f0ff}
+
+textarea{min-height:70px; resize:vertical}
+
+.btn{padding:10px 14px; border-radius:8px; border:none; background:#f0f4ff; cursor:pointer; font-weight:600}
+.btn.primary{background:var(--primary); color:#fff}
+.buttons-row{display:flex; gap:10px; justify-content:space-between; margin-top:12px}
+
+.card{background:var(--card); padding:12px; border-radius:10px; box-shadow:0 4px 10px rgba(17,59,102,0.04)}
+.summary{min-height:90px}
+
+.alerts{margin-top:10px}
+.alert{background:#fff6f6; border-left:4px solid #ff6b6b; padding:8px 10px; border-radius:6px; margin-bottom:8px; font-weight:600; color:#6b1f1f}
+
+
+
+
+
